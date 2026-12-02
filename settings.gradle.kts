@@ -5,5 +5,5 @@ plugins {
 }
 
 listOf(
-    "api", "commons", "server", "spigot", "paper", "folia", "bungee", "velocity"
+    "api", "commons", "server", "bungee", "velocity", "plugin"
 ).forEach { module -> include(module) }

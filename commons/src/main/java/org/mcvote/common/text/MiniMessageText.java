@@ -42,7 +42,15 @@ public final class MiniMessageText {
             return Component.empty();
         }
 
-        return MINI.deserialize(MINI_TAG.matcher(raw).find() ? raw : fromLegacyCodes(raw));
+        return MINI.deserialize(prepare(raw));
+    }
+
+    public static String prepare(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return "";
+        }
+
+        return MINI_TAG.matcher(raw).find() ? raw : fromLegacyCodes(raw);
     }
 
     public static String toLegacySection(String raw) {

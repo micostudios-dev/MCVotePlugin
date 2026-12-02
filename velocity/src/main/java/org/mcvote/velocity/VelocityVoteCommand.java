@@ -70,7 +70,7 @@ public final class VelocityVoteCommand implements SimpleCommand {
                 + "<hover:show_text:'<gray>Click to run'><gold>" + command + "</gold></hover></click>";
     }
 
-    private static void send(CommandSource source, String message) {
-        source.sendMessage(MiniMessageText.render(message));
+    private void send(CommandSource source, String message) {
+        plugin.adventure().send(source, message);
     }
 }

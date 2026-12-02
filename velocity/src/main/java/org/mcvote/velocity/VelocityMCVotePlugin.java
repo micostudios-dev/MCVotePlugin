@@ -7,7 +7,6 @@ import com.velocitypowered.api.event.proxy.ProxyShutdownEvent;
 import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.ProxyServer;
-import net.kyori.adventure.text.Component;
 import org.mcvote.common.config.AntiAbuseConfig;
 import org.mcvote.common.config.DatabaseConfig;
 import org.mcvote.common.config.PartyConfig;
@@ -23,7 +22,7 @@ import org.mcvote.common.platform.UnifiedLogger;
 import org.mcvote.common.storage.StorageFactory;
 import org.mcvote.common.storage.VoteStorage;
 import org.mcvote.common.sync.SyncRequestHandler;
-import org.mcvote.common.text.MiniMessageText;
+import org.mcvote.common.text.NativeAdventure;
 import org.mcvote.common.vote.VoteService;
 import org.slf4j.Logger;
 
@@ -46,6 +45,7 @@ public final class VelocityMCVotePlugin {
     private VoteStorage storage;
     private VoteReceiver receiver;
     private SyncRequestHandler syncHandler;
+    private final NativeAdventure adventure = NativeAdventure.detect(VelocityMCVotePlugin.class.getClassLoader());
     private String storageLabel = "unknown";
 
     @Inject
@@ -139,10 +139,7 @@ public final class VelocityMCVotePlugin {
             return refs;
         };
 
-        Broadcaster broadcaster = message -> {
-            Component component = MiniMessageText.render(message);
-            proxy.getAllPlayers().forEach(p -> p.sendMessage(component));
-        };
+        Broadcaster broadcaster = message -> proxy.getAllPlayers().forEach(p -> adventure.send(p, message));
 
         VoteService voteService = new VoteService(storage, streak, party, antiAbuse, online, broadcaster, logger);
         syncHandler.setVoteProcessor(voteService::process);
@@ -196,6 +193,10 @@ public final class VelocityMCVotePlugin {
         }
     }
 
+    public NativeAdventure adventure() {
+        return adventure;
+    }
+
     public VoteReceiver receiver() {
         return receiver;
     }
@@ -206,7 +207,7 @@ public final class VelocityMCVotePlugin {
 
     private VelocityConfig loadConfig() {
         try {
-            return VelocityConfig.load(dataDir, getClass().getResourceAsStream("/config.yml"));
+            return VelocityConfig.load(dataDir, getClass().getResourceAsStream("/velocity/config.yml"));
         } catch (Exception e) {
             logger.error("Could not load config.yml", e);
 

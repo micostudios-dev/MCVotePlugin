@@ -209,7 +209,7 @@ public final class BungeeMCVotePlugin extends Plugin {
             File file = new File(getDataFolder(), "config.yml");
 
             if (!file.exists()) {
-                try (InputStream in = getResourceAsStream("config.yml")) {
+                try (InputStream in = getResourceAsStream("bungee/config.yml")) {
                     Files.copy(in, file.toPath());
                 }
             }

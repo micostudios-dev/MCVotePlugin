@@ -1,4 +1,4 @@
-package org.mcvote.folia;
+package org.mcvote.bukkit;
 
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.Bukkit;

@@ -3,7 +3,8 @@
 Vote plugin for Minecraft servers: Votifier-compatible receiver, daily streaks,
 VoteParty and offline vote delivery across a network.
 
-There is one jar for each of Spigot, Paper, Folia, BungeeCord and Velocity.
+A single jar runs on Spigot, Paper, Folia, BungeeCord and Velocity: it detects
+the platform at startup.
 Your server needs Minecraft 1.21 or newer. To build it yourself you need
 Java 21.
 
@@ -53,18 +54,16 @@ streak days, cooldowns and daily caps use the server clock.
 ## Getting started
 
 ```bash
-./gradlew build   # builds every platform JAR into out/
+./gradlew build   # builds the jar into out/
 ```
 
 ```
-out/MCVote-Spigot-1.0.0.jar     out/MCVote-Bungee-1.0.0.jar
-out/MCVote-Paper-1.0.0.jar      out/MCVote-Velocity-1.0.0.jar
-out/MCVote-Folia-1.0.0.jar
+out/MCVote-1.0.0.jar
 ```
 
 ### Single server
 
-1. Drop `MCVote-Paper.jar` (or Spigot / Folia) into `plugins/` and start once to
+1. Drop `MCVote.jar` into `plugins/` and start once to
    generate the files.
 2. Set `receiver.enabled: true` in `config.yml`. SQLite and the Votifier
    credentials need no configuration.
@@ -73,11 +72,11 @@ out/MCVote-Folia-1.0.0.jar
 
 ### Network with a proxy
 
-1. **On the proxy**, install `MCVote-Bungee.jar` or `MCVote-Velocity.jar`. It
+1. **On the proxy**, install `MCVote.jar`. It
    listens on port 8192 with generated credentials and a SQLite file. Run
    `/mcvoteproxy info` to get what you have to paste on the sites. This is the
    only node that listens for votes.
-2. **On each backend**, install the Paper/Spigot/Folia JAR with
+2. **On each backend**, install the same `MCVote.jar` with
    `database.type: proxy` and `receiver.enabled: false`.
 3. Configure rewards, menus and messages on the **backends**, not on the proxy.
 
@@ -189,19 +188,18 @@ never one that comes from a player.
 | `api` | Public surface: `MCVoteAPI`, `Vote`, `VoteListener`. |
 | `commons` | Votifier protocol, RSA/HMAC, storage, streak and party domain. |
 | `server` | Shared Bukkit-family logic: config, rewards, menus, commands. |
-| `spigot` | Spigot bootstrap + bundled Adventure. |
-| `paper` | Paper bootstrap + native Adventure. |
-| `folia` | Folia bootstrap + region scheduler. |
 | `bungee` | BungeeCord / Waterfall listener node. |
 | `velocity` | Velocity listener node. |
+| `plugin` | Bukkit bootstrap and the shaded jar with all three descriptors. |
 
-`spigot`, `paper` and `folia` share nearly all of their code through `server`.
-They only differ in two things, both behind interfaces: the scheduler, because
-Folia works by regions, and how a component reaches the player, which is native
-on Paper and Folia and goes through `BukkitAudiences` on Spigot.
+The jar carries `plugin.yml`, `bungee.yml` and `velocity-plugin.json`; each
+platform reads only its own. On Bukkit, `MCVoteBukkitPlugin` picks the scheduler
+(region-based on Folia) and how a component reaches the player.
 
-HikariCP and the MariaDB driver are bundled and relocated to
-`org.mcvote.libs`, and so is Adventure on Spigot and BungeeCord.
+HikariCP, the MariaDB driver, SnakeYAML and Adventure are bundled and relocated
+to `org.mcvote.libs`. Paper, Folia and Velocity ship their own Adventure, which
+the relocated copy cannot talk to, so on those platforms messages go through
+`NativeAdventure` (reflection); Spigot and BungeeCord use the bundled copy.
 
 ## Limitations
 

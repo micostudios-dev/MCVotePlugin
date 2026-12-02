@@ -1,10 +1,10 @@
 name: MCVote
 version: '${version}'
-main: org.mcvote.folia.FoliaMCVotePlugin
+main: org.mcvote.bukkit.MCVoteBukkitPlugin
 api-version: '1.21'
-folia-supported: true
 authors: [mcvote]
-description: Votes, streaks and VoteParty for MCVote (Folia).
+folia-supported: true
+description: Votes, streaks and VoteParty for MCVote (Spigot, Paper, Folia, BungeeCord, Velocity).
 softdepend: [PlaceholderAPI]
 commands:
   vote:

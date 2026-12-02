@@ -45,7 +45,10 @@ admin-menu-disabled: "<gray>The admin menu is disabled. Use /vote reload or /vot
 reloaded: "<green>Configuration reloaded."
 party-forced: "<green>VoteParty forced."
 test-usage: "<red>Usage: /vote test [player]"
-test-queued: "<green>Test vote queued for <white>%player%"
+test-queued: "<green>Test reward queued for <white>%player%</white> <gray>(not counted as a vote)"
+add-usage: "<red>Usage: /vote add <player> [amount] [service]"
+add-done: "<green>Added <white>%amount%</white> votes to <white>%player%</white>."
+add-failed: "<red>Could not add the votes for <white>%player%</white> (counted: %amount%). Check the console."
 
 # /vote help. Add or remove lines freely.
 # Entries are clickable: <click:run_command> runs the command, <click:suggest_command>
@@ -61,4 +64,5 @@ help-admin:
   - "<click:run_command:'/vote admin'><hover:show_text:'<gray>Click to run'><gold>/vote admin</gold></hover></click> <gray>- admin menu"
   - "<click:run_command:'/vote reload'><hover:show_text:'<gray>Click to run'><gold>/vote reload</gold></hover></click> <gray>- reload config, lang and menus"
   - "<click:run_command:'/vote forceparty'><hover:show_text:'<gray>Click to run'><gold>/vote forceparty</gold></hover></click> <gray>- force a VoteParty"
-  - "<click:suggest_command:'/vote test '><hover:show_text:'<gray>Click to fill in'><gold>/vote test [player]</gold></hover></click> <gray>- queue a test vote"
+  - "<click:suggest_command:'/vote test '><hover:show_text:'<gray>Click to fill in'><gold>/vote test [player]</gold></hover></click> <gray>- queue only the vote reward"
+  - "<click:suggest_command:'/vote add '><hover:show_text:'<gray>Click to fill in'><gold>/vote add <player> [amount]</gold></hover></click> <gray>- add real votes (count toward streak and VoteParty)"

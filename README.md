@@ -130,7 +130,8 @@ MCVote's own expansion, for use elsewhere: `%mcvote_streak%`,
 | `/vote admin` | Admin menu. *(`mcvote.admin`)* |
 | `/vote reload` | Reloads config, language and menus. *(`mcvote.admin`)* |
 | `/vote forceparty` | Fires a VoteParty immediately. *(`mcvote.admin`)* |
-| `/vote test <player>` | Queues a test vote. *(`mcvote.admin`)* |
+| `/vote test <player>` | Queues only the vote reward; it is not counted. *(`mcvote.admin`)* |
+| `/vote add <player> [amount] [service]` | Counts real votes: total, streak, VoteParty and rewards. Skips anti-abuse. With `database.type: proxy` the proxy counts them. *(`mcvote.admin`)* |
 
 On the proxy the command is `/mcvoteproxy`, alias `/mcvp`, also `mcvote.admin`.
 The name differs on purpose: a proxy command shadows the backend one, and

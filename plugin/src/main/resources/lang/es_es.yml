@@ -45,7 +45,10 @@ admin-menu-disabled: "<gray>El menú de admin está desactivado. Usa /vote reloa
 reloaded: "<green>Configuración recargada."
 party-forced: "<green>VoteParty forzada."
 test-usage: "<red>Uso: /vote test [jugador]"
-test-queued: "<green>Voto de prueba encolado para <white>%player%"
+test-queued: "<green>Recompensa de prueba encolada para <white>%player%</white> <gray>(no cuenta como voto)"
+add-usage: "<red>Uso: /vote add <jugador> [cantidad] [servicio]"
+add-done: "<green>Añadidos <white>%amount%</white> votos a <white>%player%</white>."
+add-failed: "<red>No se pudieron añadir los votos de <white>%player%</white> (contados: %amount%). Revisa la consola."
 
 # /vote help. Puedes añadir o quitar líneas.
 # Las entradas son clicables: <click:run_command> ejecuta el comando y
@@ -61,4 +64,5 @@ help-admin:
   - "<click:run_command:'/vote admin'><hover:show_text:'<gray>Clic para ejecutar'><gold>/vote admin</gold></hover></click> <gray>- menú de admin"
   - "<click:run_command:'/vote reload'><hover:show_text:'<gray>Clic para ejecutar'><gold>/vote reload</gold></hover></click> <gray>- recarga config, lang y menús"
   - "<click:run_command:'/vote forceparty'><hover:show_text:'<gray>Clic para ejecutar'><gold>/vote forceparty</gold></hover></click> <gray>- fuerza una VoteParty"
-  - "<click:suggest_command:'/vote test '><hover:show_text:'<gray>Clic para rellenar'><gold>/vote test [jugador]</gold></hover></click> <gray>- encola un voto de prueba"
+  - "<click:suggest_command:'/vote test '><hover:show_text:'<gray>Clic para rellenar'><gold>/vote test [jugador]</gold></hover></click> <gray>- encola solo la recompensa de voto"
+  - "<click:suggest_command:'/vote add '><hover:show_text:'<gray>Clic para rellenar'><gold>/vote add <jugador> [cantidad]</gold></hover></click> <gray>- añade votos reales (cuentan para racha y VoteParty)"

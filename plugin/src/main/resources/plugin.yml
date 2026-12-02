@@ -13,5 +13,5 @@ commands:
     description: Alias of /vote.
 permissions:
   mcvote.admin:
-    description: Access to admin menu, reload, forceparty and test.
+    description: Access to admin menu, reload, forceparty, test and add.
     default: op

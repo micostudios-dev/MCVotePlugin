@@ -5,6 +5,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.mcvote.api.MCVoteProvider;
+import org.mcvote.api.Vote;
 import org.mcvote.common.config.StorageType;
 import org.mcvote.common.net.VoteReceiver;
 import org.mcvote.common.platform.Broadcaster;
@@ -33,6 +34,10 @@ import org.mcvote.server.platform.bukkit.BukkitProxyLink;
 import org.mcvote.server.reward.RewardExecutor;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -54,6 +59,7 @@ public final class MCVoteServer {
     private MCVoteApiImpl api;
     private MenuService menuService;
     private BukkitProxyLink proxyLink;
+    private volatile VoteService voteService;
 
     public MCVoteServer(JavaPlugin plugin, Scheduler scheduler, MessageService messages) {
         this.plugin = plugin;
@@ -183,7 +189,21 @@ public final class MCVoteServer {
             file = new File(plugin.getDataFolder(), "lang/" + DEFAULT_LANGUAGE + ".yml");
         }
 
-        return ServerConfig.messagesFrom(YamlConfiguration.loadConfiguration(file));
+        YamlConfiguration lang = YamlConfiguration.loadConfiguration(file);
+        String bundledPath = "lang/" + file.getName();
+
+        try (InputStream in = plugin.getResource(bundledPath)) {
+            if (in == null) {
+                return ServerConfig.messagesFrom(lang);
+            }
+
+            lang.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8)));
+            lang.options().copyDefaults(true);
+        } catch (IOException e) {
+            logger.warn("Could not read the bundled " + bundledPath + ": " + e.getMessage());
+        }
+
+        return ServerConfig.messagesFrom(lang);
     }
 
     private void loadMenus() {
@@ -235,11 +255,7 @@ public final class MCVoteServer {
         return remote;
     }
 
-    private void startReceiver() {
-        if (!config.receiver().enabled()) {
-            return;
-        }
-
+    private void buildVoteService() {
         OnlinePlayers online = () -> {
             List<PlayerRef> refs = new ArrayList<>();
             Bukkit.getOnlinePlayers().forEach(p -> refs.add(new PlayerRef(p.getUniqueId(), p.getName())));
@@ -249,19 +265,35 @@ public final class MCVoteServer {
 
         Broadcaster broadcaster = messages::broadcast;
 
-        VoteService voteService = new VoteService(storage, config.streak(), config.party(),
+        this.voteService = new VoteService(storage, config.streak(), config.party(),
                 config.antiAbuse(), online, broadcaster, logger);
+    }
+
+    public VoteProcessResult submitVote(Vote vote, boolean manual) {
+        VoteProcessResult result = storage instanceof RemoteVoteStorage remote
+                ? remote.forwardVote(vote, manual)
+                : voteService.process(vote, manual);
+
+        if (result.accepted() && api != null) {
+            api.fire(vote);
+        }
+
+        return result;
+    }
+
+    private void startReceiver() {
+        buildVoteService();
+
+        if (!config.receiver().enabled()) {
+            return;
+        }
 
         this.receiver = new VoteReceiver(
                 config.receiver(),
                 plugin.getDataFolder().toPath(),
                 vote -> {
                     try {
-                        VoteProcessResult result = voteService.process(vote);
-
-                        if (result.accepted()) {
-                            api.fire(vote);
-                        }
+                        submitVote(vote, false);
                     } catch (Exception e) {
                         logger.error("Failed to process vote from " + vote.username(), e);
                     }

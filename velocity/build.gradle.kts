@@ -1,7 +1,3 @@
-plugins {
-    id("com.gradleup.shadow")
-}
-
 dependencies {
     compileOnly(libs.velocity)
     annotationProcessor(libs.velocity)
@@ -11,15 +7,3 @@ dependencies {
     implementation(libs.snakeyaml)
 }
 
-tasks {
-    shadowJar {
-        destinationDirectory.set(file("$rootDir/out"))
-        archiveFileName.set("MCVote-Velocity-${project.version}.jar")
-        archiveClassifier.set("")
-        listOf("com.zaxxer.hikari", "org.mariadb.jdbc", "org.yaml.snakeyaml").forEach {
-            relocate(it, "org.mcvote.libs.$it")
-        }
-        mergeServiceFiles()
-    }
-    build { dependsOn(shadowJar) }
-}

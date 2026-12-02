@@ -1,0 +1,17 @@
+name: MCVote
+version: '${version}'
+main: org.mcvote.bukkit.MCVoteBukkitPlugin
+api-version: '1.21'
+authors: [mcvote]
+folia-supported: true
+description: Votes, streaks and VoteParty for MCVote (Spigot, Paper, Folia, BungeeCord, Velocity).
+softdepend: [PlaceholderAPI]
+commands:
+  vote:
+    description: Open the vote menu and utilities.
+  mcvote:
+    description: Alias of /vote.
+permissions:
+  mcvote.admin:
+    description: Access to admin menu, reload, forceparty, test and add.
+    default: op

@@ -42,6 +42,7 @@ public final class BungeeMCVotePlugin extends Plugin {
     private BungeeAudiences audiences;
     private VoteStorage storage;
     private VoteReceiver receiver;
+    private SyncRequestHandler syncHandler;
     private String storageLabel = "unknown";
 
     @Override
@@ -86,8 +87,9 @@ public final class BungeeMCVotePlugin extends Plugin {
         }
 
         getProxy().registerChannel(SyncProtocol.CHANNEL);
+        this.syncHandler = new SyncRequestHandler(storage, logger);
         getProxy().getPluginManager().registerListener(this,
-                new BungeeSyncListener(new SyncRequestHandler(storage, logger), logger));
+                new BungeeSyncListener(syncHandler, logger));
 
         getProxy().getPluginManager().registerCommand(this, new BungeeVoteCommand(this));
 
@@ -97,6 +99,10 @@ public final class BungeeMCVotePlugin extends Plugin {
     @Override
     public void onDisable() {
         stopReceiver();
+
+        if (syncHandler != null) {
+            syncHandler.shutdown();
+        }
 
         if (storage != null) {
             storage.close();
@@ -148,6 +154,7 @@ public final class BungeeMCVotePlugin extends Plugin {
         Broadcaster broadcaster = message -> audiences.all().sendMessage(MiniMessageText.render(message));
 
         VoteService voteService = new VoteService(storage, streak, party, antiAbuse, online, broadcaster, logger);
+        syncHandler.setVoteProcessor(voteService::process);
 
         ReceiverConfig receiverConfig = new ReceiverConfig(
                 true,
@@ -202,7 +209,7 @@ public final class BungeeMCVotePlugin extends Plugin {
             File file = new File(getDataFolder(), "config.yml");
 
             if (!file.exists()) {
-                try (InputStream in = getResourceAsStream("config.yml")) {
+                try (InputStream in = getResourceAsStream("bungee/config.yml")) {
                     Files.copy(in, file.toPath());
                 }
             }

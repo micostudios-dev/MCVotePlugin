@@ -42,10 +42,14 @@ public final class VoteService {
     }
 
     public VoteProcessResult process(Vote vote) {
+        return process(vote, false);
+    }
+
+    public synchronized VoteProcessResult process(Vote vote, boolean manual) {
         String username = vote.username().toLowerCase(Locale.ROOT);
         long serverNow = System.currentTimeMillis();
 
-        if (antiAbuse.enabled()) {
+        if (antiAbuse.enabled() && !manual) {
             String reason = abuseReason(username, vote.serviceName(), serverNow);
 
             if (reason != null) {

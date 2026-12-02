@@ -8,6 +8,7 @@ import org.mcvote.common.storage.model.DeliveryType;
 import org.mcvote.common.storage.model.PartyTick;
 import org.mcvote.common.storage.model.PendingDelivery;
 import org.mcvote.common.storage.model.PlayerVoteData;
+import org.mcvote.common.vote.VoteProcessResult;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -91,6 +92,30 @@ final class SyncCodec {
                 json.get("progress").getAsInt(),
                 json.get("triggered").getAsInt(),
                 json.get("totalParties").getAsLong());
+    }
+
+    static JsonElement write(VoteProcessResult result) {
+        JsonObject json = new JsonObject();
+        json.addProperty("accepted", result.accepted());
+        json.addProperty("username", result.username());
+        json.addProperty("streak", result.streak());
+        json.addProperty("milestone", result.milestoneTierId());
+        json.addProperty("partyTriggered", result.partyTriggered());
+        json.addProperty("partyProgress", result.partyProgress());
+
+        return json;
+    }
+
+    static VoteProcessResult readResult(JsonElement element) {
+        JsonObject json = element.getAsJsonObject();
+
+        return new VoteProcessResult(
+                json.get("accepted").getAsBoolean(),
+                string(json, "username"),
+                json.get("streak").getAsInt(),
+                string(json, "milestone"),
+                json.get("partyTriggered").getAsBoolean(),
+                json.get("partyProgress").getAsInt());
     }
 
     static JsonArray writeDeliveries(List<PendingDelivery> deliveries) {

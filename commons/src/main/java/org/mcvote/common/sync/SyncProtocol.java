@@ -17,6 +17,7 @@ public final class SyncProtocol {
     public static final String OP_ADD_PARTY = "addParty";
     public static final String OP_PARTY_PROGRESS = "partyProgress";
     public static final String OP_TOP = "top";
+    public static final String OP_VOTE = "vote";
 
     private SyncProtocol() {
     }

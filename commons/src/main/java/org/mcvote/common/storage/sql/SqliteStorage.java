@@ -237,13 +237,18 @@ public final class SqliteStorage implements VoteStorage {
     }
 
     @Override
-    public PartyTick addPartyProgress(int amount, int goal) {
+    public synchronized PartyTick addPartyProgress(int amount, int goal) {
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
 
             try {
                 int progress = 0;
                 long totalParties = 0;
+
+                try (PreparedStatement lock = connection.prepareStatement(
+                        "UPDATE mcvote_party SET progress = progress WHERE id = 1")) {
+                    lock.executeUpdate();
+                }
 
                 try (PreparedStatement select = connection.prepareStatement(
                         "SELECT progress, total_parties FROM mcvote_party WHERE id = 1")) {

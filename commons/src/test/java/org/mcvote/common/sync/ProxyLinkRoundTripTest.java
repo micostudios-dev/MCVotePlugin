@@ -2,7 +2,14 @@ package org.mcvote.common.sync;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mcvote.api.Vote;
+import org.mcvote.common.config.AntiAbuseConfig;
+import org.mcvote.common.config.PartyConfig;
+import org.mcvote.common.config.StreakConfig;
 import org.mcvote.common.platform.UnifiedLogger;
+import org.mcvote.common.storage.StorageException;
+import org.mcvote.common.vote.VoteProcessResult;
+import org.mcvote.common.vote.VoteService;
 import org.mcvote.common.storage.VoteStorage;
 import org.mcvote.common.storage.model.DeliveryType;
 import org.mcvote.common.storage.model.PartyTick;
@@ -11,8 +18,10 @@ import org.mcvote.common.storage.model.PlayerVoteData;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -27,6 +36,7 @@ class ProxyLinkRoundTripTest {
     private RemoteVoteStorage backendStorage;
     private ExecutorService proxyThread;
     private volatile boolean linkUp;
+    private SyncRequestHandler handler;
 
     @BeforeEach
     void setUp() {
@@ -34,7 +44,7 @@ class ProxyLinkRoundTripTest {
         proxyThread = Executors.newSingleThreadExecutor();
         linkUp = true;
 
-        SyncRequestHandler handler = new SyncRequestHandler(proxyStorage, new SilentLogger());
+        handler = new SyncRequestHandler(proxyStorage, new SilentLogger());
 
         NodeLink link = frame -> {
             if (!linkUp) {
@@ -114,13 +124,31 @@ class ProxyLinkRoundTripTest {
     }
 
     @Test
-    void aDownLinkDegradesInsteadOfBlowingUp() {
+    void aDownLinkFailsReadsInsteadOfFakingEmptyData() {
         linkUp = false;
 
-        assertNull(backendStorage.load("notch"));
-        assertTrue(backendStorage.claim(List.of("notch")).isEmpty());
-        assertEquals(0, backendStorage.partyProgress());
+        assertThrows(StorageException.class, () -> backendStorage.load("notch"));
+        assertThrows(StorageException.class, () -> backendStorage.claim(List.of("notch")));
+        assertThrows(StorageException.class, () -> backendStorage.partyProgress());
         backendStorage.enqueue("notch", DeliveryType.VOTE, "x", 1L);
+    }
+
+    @Test
+    void forwardedVotesAreCountedOnTheProxy() {
+        VoteService service = new VoteService(proxyStorage,
+                new StreakConfig(true, ZoneId.of("UTC"), List.of()),
+                new PartyConfig(true, 50, ""),
+                new AntiAbuseConfig(true, 21_600_000L, 16),
+                List::of, message -> { }, new SilentLogger());
+        handler.setVoteProcessor(service::process);
+
+        VoteProcessResult first = backendStorage.forwardVote(new Vote("Admin", "Notch", "", 0L), true);
+        VoteProcessResult second = backendStorage.forwardVote(new Vote("Admin", "Notch", "", 0L), true);
+
+        assertTrue(first.accepted());
+        assertTrue(second.accepted());
+        assertEquals(2, proxyStorage.players.get("notch").totalVotes());
+        assertEquals(2, proxyStorage.party);
     }
 
     private static final class FakeStorage implements VoteStorage {

@@ -31,8 +31,8 @@ public final class BungeeVoteCommand extends Command {
             }
             case "info" -> info(audience);
             default -> {
-                send(audience, "<gold>/mcvoteproxy reload <gray>- re-read config.yml");
-                send(audience, "<gold>/mcvoteproxy info <gray>- port and credentials for the listing sites");
+                send(audience, runCommand("/mcvoteproxy reload") + " <gray>- re-read config.yml");
+                send(audience, runCommand("/mcvoteproxy info") + " <gray>- port and credentials for the listing sites");
             }
         }
     }
@@ -59,6 +59,11 @@ public final class BungeeVoteCommand extends Command {
 
         return "<click:copy_to_clipboard:'" + safe + "'>"
                 + "<hover:show_text:'<gray>Click to copy'><white>" + safe + "</white></hover></click>";
+    }
+
+    private static String runCommand(String command) {
+        return "<click:run_command:'" + command + "'>"
+                + "<hover:show_text:'<gray>Click to run'><gold>" + command + "</gold></hover></click>";
     }
 
     private static void send(Audience audience, String message) {

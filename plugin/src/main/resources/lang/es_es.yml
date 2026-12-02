@@ -1,0 +1,68 @@
+# MCVote - Español (es_es). Se elige con "language" en config.yml.
+# Un valor vacío ("") deja ese mensaje sin enviar.
+#
+# Las líneas son MiniMessage, también en Spigot. Los códigos & siguen valiendo,
+# pero solo en una línea sin ninguna etiqueta MiniMessage: no mezcles los dos
+# estilos. El prefijo se añade a los mensajes sueltos, no a las listas.
+#
+# Placeholders: %player% %streak% %best_streak% %votes%
+#               %party_progress% %party_goal% %party_remaining%
+
+prefix: "<gray>[<aqua>MCVote</aqua>]</gray> "
+
+# Títulos de menú (cada menu/*.yml puede sobrescribirlos con su propio "title").
+menu-title: "&8» Votar"
+admin-title: "&8» Admin de votos"
+
+# Se envían al entregar una recompensa.
+vote-received: "<green>¡Gracias por votar, <white>%player%</white>! <gray>(racha %streak%)"
+streak-milestone: "<gold>¡Racha de %streak% días! Recompensa desbloqueada."
+party-reward: "<light_purple>¡Recompensa de VoteParty recibida!"
+
+# /vote streak
+streak-info: "<green>Racha: <white>%streak%</white> <gray>| Mejor: <white>%best_streak%</white> | Votos: <white>%votes%</white>"
+
+# /vote party
+party-progress: "<light_purple>VoteParty: <white>%party_progress%</white><gray>/<white>%party_goal%</white> <gray>(faltan %party_remaining%)"
+party-disabled: "<gray>La VoteParty está desactivada."
+
+# /vote top
+top-header: "<gold>Mejores votantes"
+top-entry: "<gray>%rank%. <white>%player% <gray>- <white>%votes%"
+top-empty: "<gray>Todavía no ha votado nadie."
+
+# /vote links, y lo que se muestra si el menú está desactivado.
+# links-entry es clicable: <click:open_url> abre la web en el navegador.
+links-header: "<green>Vota en:"
+links-entry: "<gray>- <click:open_url:'%url%'><hover:show_text:'<gray>Abrir <white>%url%'><white><underlined>%name%</underlined></white></hover></click>"
+links-empty: "<gray>No hay enlaces de voto configurados."
+
+# Admin y errores
+no-permission: "<red>No tienes permiso."
+players-only: "<red>Solo para jugadores."
+admin-console: "<red>Solo para jugadores. Desde consola usa /vote reload o /vote forceparty."
+admin-menu-disabled: "<gray>El menú de admin está desactivado. Usa /vote reload o /vote forceparty."
+reloaded: "<green>Configuración recargada."
+party-forced: "<green>VoteParty forzada."
+test-usage: "<red>Uso: /vote test [jugador]"
+test-queued: "<green>Recompensa de prueba encolada para <white>%player%</white> <gray>(no cuenta como voto)"
+add-usage: "<red>Uso: /vote add <jugador> [cantidad] [servicio]"
+add-done: "<green>Añadidos <white>%amount%</white> votos a <white>%player%</white>."
+add-failed: "<red>No se pudieron añadir los votos de <white>%player%</white> (contados: %amount%). Revisa la consola."
+
+# /vote help. Puedes añadir o quitar líneas.
+# Las entradas son clicables: <click:run_command> ejecuta el comando y
+# <click:suggest_command> solo lo rellena en el chat (para cuando falta un argumento).
+help:
+  - "<click:run_command:'/vote'><hover:show_text:'<gray>Clic para ejecutar'><gold>/vote</gold></hover></click> <gray>- abre el menú / muestra los enlaces"
+  - "<click:run_command:'/vote streak'><hover:show_text:'<gray>Clic para ejecutar'><gold>/vote streak</gold></hover></click> <gray>- tu racha"
+  - "<click:run_command:'/vote top'><hover:show_text:'<gray>Clic para ejecutar'><gold>/vote top</gold></hover></click> <gray>- mejores votantes"
+  - "<click:run_command:'/vote party'><hover:show_text:'<gray>Clic para ejecutar'><gold>/vote party</gold></hover></click> <gray>- progreso de la VoteParty"
+
+# Solo se muestra a quien tenga mcvote.admin.
+help-admin:
+  - "<click:run_command:'/vote admin'><hover:show_text:'<gray>Clic para ejecutar'><gold>/vote admin</gold></hover></click> <gray>- menú de admin"
+  - "<click:run_command:'/vote reload'><hover:show_text:'<gray>Clic para ejecutar'><gold>/vote reload</gold></hover></click> <gray>- recarga config, lang y menús"
+  - "<click:run_command:'/vote forceparty'><hover:show_text:'<gray>Clic para ejecutar'><gold>/vote forceparty</gold></hover></click> <gray>- fuerza una VoteParty"
+  - "<click:suggest_command:'/vote test '><hover:show_text:'<gray>Clic para rellenar'><gold>/vote test [jugador]</gold></hover></click> <gray>- encola solo la recompensa de voto"
+  - "<click:suggest_command:'/vote add '><hover:show_text:'<gray>Clic para rellenar'><gold>/vote add <jugador> [cantidad]</gold></hover></click> <gray>- añade votos reales (cuentan para racha y VoteParty)"

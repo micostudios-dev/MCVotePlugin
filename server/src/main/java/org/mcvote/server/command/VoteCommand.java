@@ -5,9 +5,11 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.mcvote.api.Vote;
 import org.mcvote.common.storage.model.DeliveryType;
 import org.mcvote.common.storage.model.PlayerVoteData;
 import org.mcvote.common.text.MiniMessageText;
+import org.mcvote.common.vote.VoteProcessResult;
 import org.mcvote.server.MCVoteServer;
 import org.mcvote.server.config.Messages;
 
@@ -44,6 +46,7 @@ public final class VoteCommand implements CommandExecutor {
             case "reload" -> reload(sender);
             case "forceparty" -> forceParty(sender);
             case "test" -> test(sender, args);
+            case "add" -> add(sender, args);
             default -> help(sender);
         }
 
@@ -206,6 +209,62 @@ public final class VoteCommand implements CommandExecutor {
             server.storage().enqueue(target, DeliveryType.VOTE, "MCVoteTest", System.currentTimeMillis());
             send(sender, "test-queued", "%player%", args[1]);
         });
+    }
+
+    private void add(CommandSender sender, String[] args) {
+        if (!sender.hasPermission(ADMIN_PERMISSION)) {
+            deny(sender);
+
+            return;
+        }
+
+        if (args.length < 2) {
+            send(sender, "add-usage");
+
+            return;
+        }
+
+        int amount = args.length > 2 ? parseAmount(args[2]) : 1;
+
+        if (amount < 1 || amount > 1000) {
+            send(sender, "add-usage");
+
+            return;
+        }
+
+        String player = args[1];
+        String service = args.length > 3 ? args[3] : "Admin";
+        int times = amount;
+
+        server.scheduler().runAsync(() -> {
+            int counted = 0;
+
+            try {
+                for (int i = 0; i < times; i++) {
+                    VoteProcessResult result = server.submitVote(
+                            new Vote(service, player, "127.0.0.1", System.currentTimeMillis()), true);
+
+                    if (result.accepted()) {
+                        counted++;
+                    }
+                }
+            } catch (RuntimeException e) {
+                server.plugin().getLogger().warning("Could not add votes for " + player + ": " + e.getMessage());
+                send(sender, "add-failed", "%player%", player, "%amount%", number(counted));
+
+                return;
+            }
+
+            send(sender, "add-done", "%player%", player, "%amount%", number(counted));
+        });
+    }
+
+    private static int parseAmount(String raw) {
+        try {
+            return Integer.parseInt(raw);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     private void help(CommandSender sender) {

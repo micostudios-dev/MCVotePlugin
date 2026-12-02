@@ -35,8 +35,8 @@ public final class VelocityVoteCommand implements SimpleCommand {
             }
             case "info" -> info(source);
             default -> {
-                send(source, "<gold>/mcvoteproxy reload <gray>- re-read config.yml");
-                send(source, "<gold>/mcvoteproxy info <gray>- port and credentials for the listing sites");
+                send(source, runCommand("/mcvoteproxy reload") + " <gray>- re-read config.yml");
+                send(source, runCommand("/mcvoteproxy info") + " <gray>- port and credentials for the listing sites");
             }
         }
     }
@@ -63,6 +63,11 @@ public final class VelocityVoteCommand implements SimpleCommand {
 
         return "<click:copy_to_clipboard:'" + safe + "'>"
                 + "<hover:show_text:'<gray>Click to copy'><white>" + safe + "</white></hover></click>";
+    }
+
+    private static String runCommand(String command) {
+        return "<click:run_command:'" + command + "'>"
+                + "<hover:show_text:'<gray>Click to run'><gold>" + command + "</gold></hover></click>";
     }
 
     private static void send(CommandSource source, String message) {

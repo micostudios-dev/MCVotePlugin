@@ -48,15 +48,17 @@ test-usage: "<red>Uso: /vote test [jugador]"
 test-queued: "<green>Voto de prueba encolado para <white>%player%"
 
 # /vote help. Puedes añadir o quitar líneas.
+# Las entradas son clicables: <click:run_command> ejecuta el comando y
+# <click:suggest_command> solo lo rellena en el chat (para cuando falta un argumento).
 help:
-  - "<gold>/vote <gray>- abre el menú / muestra los enlaces"
-  - "<gold>/vote streak <gray>- tu racha"
-  - "<gold>/vote top <gray>- mejores votantes"
-  - "<gold>/vote party <gray>- progreso de la VoteParty"
+  - "<click:run_command:'/vote'><hover:show_text:'<gray>Clic para ejecutar'><gold>/vote</gold></hover></click> <gray>- abre el menú / muestra los enlaces"
+  - "<click:run_command:'/vote streak'><hover:show_text:'<gray>Clic para ejecutar'><gold>/vote streak</gold></hover></click> <gray>- tu racha"
+  - "<click:run_command:'/vote top'><hover:show_text:'<gray>Clic para ejecutar'><gold>/vote top</gold></hover></click> <gray>- mejores votantes"
+  - "<click:run_command:'/vote party'><hover:show_text:'<gray>Clic para ejecutar'><gold>/vote party</gold></hover></click> <gray>- progreso de la VoteParty"
 
 # Solo se muestra a quien tenga mcvote.admin.
 help-admin:
-  - "<gold>/vote admin <gray>- menú de admin"
-  - "<gold>/vote reload <gray>- recarga config, lang y menús"
-  - "<gold>/vote forceparty <gray>- fuerza una VoteParty"
-  - "<gold>/vote test [jugador] <gray>- encola un voto de prueba"
+  - "<click:run_command:'/vote admin'><hover:show_text:'<gray>Clic para ejecutar'><gold>/vote admin</gold></hover></click> <gray>- menú de admin"
+  - "<click:run_command:'/vote reload'><hover:show_text:'<gray>Clic para ejecutar'><gold>/vote reload</gold></hover></click> <gray>- recarga config, lang y menús"
+  - "<click:run_command:'/vote forceparty'><hover:show_text:'<gray>Clic para ejecutar'><gold>/vote forceparty</gold></hover></click> <gray>- fuerza una VoteParty"
+  - "<click:suggest_command:'/vote test '><hover:show_text:'<gray>Clic para rellenar'><gold>/vote test [jugador]</gold></hover></click> <gray>- encola un voto de prueba"

@@ -48,15 +48,17 @@ test-usage: "<red>Usage: /vote test [player]"
 test-queued: "<green>Test vote queued for <white>%player%"
 
 # /vote help. Add or remove lines freely.
+# Entries are clickable: <click:run_command> runs the command, <click:suggest_command>
+# only fills the chat bar (used when the command still needs an argument).
 help:
-  - "<gold>/vote <gray>- open the menu / show the links"
-  - "<gold>/vote streak <gray>- your streak"
-  - "<gold>/vote top <gray>- top voters"
-  - "<gold>/vote party <gray>- VoteParty progress"
+  - "<click:run_command:'/vote'><hover:show_text:'<gray>Click to run'><gold>/vote</gold></hover></click> <gray>- open the menu / show the links"
+  - "<click:run_command:'/vote streak'><hover:show_text:'<gray>Click to run'><gold>/vote streak</gold></hover></click> <gray>- your streak"
+  - "<click:run_command:'/vote top'><hover:show_text:'<gray>Click to run'><gold>/vote top</gold></hover></click> <gray>- top voters"
+  - "<click:run_command:'/vote party'><hover:show_text:'<gray>Click to run'><gold>/vote party</gold></hover></click> <gray>- VoteParty progress"
 
 # Only shown to players with mcvote.admin.
 help-admin:
-  - "<gold>/vote admin <gray>- admin menu"
-  - "<gold>/vote reload <gray>- reload config, lang and menus"
-  - "<gold>/vote forceparty <gray>- force a VoteParty"
-  - "<gold>/vote test [player] <gray>- queue a test vote"
+  - "<click:run_command:'/vote admin'><hover:show_text:'<gray>Click to run'><gold>/vote admin</gold></hover></click> <gray>- admin menu"
+  - "<click:run_command:'/vote reload'><hover:show_text:'<gray>Click to run'><gold>/vote reload</gold></hover></click> <gray>- reload config, lang and menus"
+  - "<click:run_command:'/vote forceparty'><hover:show_text:'<gray>Click to run'><gold>/vote forceparty</gold></hover></click> <gray>- force a VoteParty"
+  - "<click:suggest_command:'/vote test '><hover:show_text:'<gray>Click to fill in'><gold>/vote test [player]</gold></hover></click> <gray>- queue a test vote"

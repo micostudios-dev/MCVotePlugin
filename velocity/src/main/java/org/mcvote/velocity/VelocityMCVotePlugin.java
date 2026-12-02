@@ -45,6 +45,7 @@ public final class VelocityMCVotePlugin {
 
     private VoteStorage storage;
     private VoteReceiver receiver;
+    private SyncRequestHandler syncHandler;
     private String storageLabel = "unknown";
 
     @Inject
@@ -93,8 +94,9 @@ public final class VelocityMCVotePlugin {
         }
 
         proxy.getChannelRegistrar().register(VelocitySyncListener.IDENTIFIER);
+        this.syncHandler = new SyncRequestHandler(storage, logger);
         proxy.getEventManager().register(this,
-                new VelocitySyncListener(new SyncRequestHandler(storage, logger), logger));
+                new VelocitySyncListener(syncHandler, logger));
 
         proxy.getCommandManager().register(
                 proxy.getCommandManager().metaBuilder("mcvoteproxy").aliases("mcvp").plugin(this).build(),
@@ -143,6 +145,7 @@ public final class VelocityMCVotePlugin {
         };
 
         VoteService voteService = new VoteService(storage, streak, party, antiAbuse, online, broadcaster, logger);
+        syncHandler.setVoteProcessor(voteService::process);
 
         ReceiverConfig receiverConfig = new ReceiverConfig(
                 true,
@@ -176,6 +179,10 @@ public final class VelocityMCVotePlugin {
     @Subscribe
     public void onShutdown(ProxyShutdownEvent event) {
         stopReceiver();
+
+        if (syncHandler != null) {
+            syncHandler.shutdown();
+        }
 
         if (storage != null) {
             storage.close();

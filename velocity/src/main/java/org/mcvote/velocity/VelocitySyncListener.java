@@ -35,10 +35,6 @@ public final class VelocitySyncListener {
             return;
         }
 
-        byte[] response = handler.handle(event.getData());
-
-        if (response != null) {
-            sender.sendPluginMessage(IDENTIFIER, response);
-        }
+        handler.handleAsync(event.getData(), response -> sender.sendPluginMessage(IDENTIFIER, response));
     }
 }

@@ -69,10 +69,13 @@ public final class DeliveryService {
             return;
         }
 
-        cache.setPartyProgress(storage.partyProgress());
+        try {
+            cache.setPartyProgress(storage.partyProgress());
 
-        List<PendingDelivery> deliveries = storage.claim(byName.keySet());
-        dispatchTo(deliveries, byName);
+            List<PendingDelivery> deliveries = storage.claim(byName.keySet());
+            dispatchTo(deliveries, byName);
+        } catch (RuntimeException ignored) {
+        }
     }
 
     private void dispatch(List<PendingDelivery> deliveries) {

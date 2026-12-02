@@ -3,12 +3,15 @@ package org.mcvote.common.sync;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import org.mcvote.api.Vote;
 import org.mcvote.common.platform.UnifiedLogger;
+import org.mcvote.common.storage.StorageException;
 import org.mcvote.common.storage.VoteStorage;
 import org.mcvote.common.storage.model.DeliveryType;
 import org.mcvote.common.storage.model.PartyTick;
 import org.mcvote.common.storage.model.PendingDelivery;
 import org.mcvote.common.storage.model.PlayerVoteData;
+import org.mcvote.common.vote.VoteProcessResult;
 
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
@@ -16,6 +19,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
 public final class RemoteVoteStorage implements VoteStorage {
@@ -57,14 +61,23 @@ public final class RemoteVoteStorage implements VoteStorage {
             }
 
             if (json.has("error")) {
-                logger.warn("Proxy rejected a storage call: " + json.get("error").getAsString());
-                future.complete(null);
+                future.completeExceptionally(new IllegalStateException(json.get("error").getAsString()));
             } else {
                 future.complete(json.get("result"));
             }
         } catch (Exception e) {
             logger.warn("Malformed frame from the proxy: " + e.getMessage());
         }
+    }
+
+    public VoteProcessResult forwardVote(Vote vote, boolean manual) {
+        JsonObject args = new JsonObject();
+        args.addProperty("service", vote.serviceName());
+        args.addProperty("username", vote.username());
+        args.addProperty("address", vote.address());
+        args.addProperty("manual", manual);
+
+        return SyncCodec.readResult(call(SyncProtocol.OP_VOTE, args));
     }
 
     @Override
@@ -176,16 +189,18 @@ public final class RemoteVoteStorage implements VoteStorage {
             pending.remove(id);
             warn("no player online to reach the proxy through");
 
-            return null;
+            throw new StorageException(op + ": no player online to reach the proxy through", null);
         }
 
         try {
             return future.get(SyncProtocol.TIMEOUT_MS, TimeUnit.MILLISECONDS);
+        } catch (ExecutionException e) {
+            throw new StorageException(op + ": the proxy rejected the call (" + e.getCause().getMessage() + ")", null);
         } catch (Exception e) {
             pending.remove(id);
             warn("the proxy did not answer '" + op + "' in " + SyncProtocol.TIMEOUT_MS + "ms");
 
-            return null;
+            throw new StorageException(op + ": the proxy did not answer in " + SyncProtocol.TIMEOUT_MS + "ms", null);
         }
     }
 

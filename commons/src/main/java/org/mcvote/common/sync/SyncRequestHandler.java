@@ -7,18 +7,52 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import org.mcvote.common.platform.UnifiedLogger;
 import org.mcvote.common.storage.VoteStorage;
+import org.mcvote.api.Vote;
 import org.mcvote.common.storage.model.DeliveryType;
+import org.mcvote.common.vote.VoteProcessor;
 
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
 public final class SyncRequestHandler {
 
     private final VoteStorage storage;
     private final UnifiedLogger logger;
 
+    private final ExecutorService worker = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "MCVote-Sync");
+        thread.setDaemon(true);
+
+        return thread;
+    });
+
+    private volatile VoteProcessor voteProcessor;
+
     public SyncRequestHandler(VoteStorage storage, UnifiedLogger logger) {
         this.storage = storage;
         this.logger = logger;
+    }
+
+    public void setVoteProcessor(VoteProcessor voteProcessor) {
+        this.voteProcessor = voteProcessor;
+    }
+
+    public void handleAsync(byte[] frame, Consumer<byte[]> reply) {
+        worker.execute(() -> {
+            byte[] response = handle(frame);
+
+            if (response == null) {
+                return;
+            }
+
+            reply.accept(response);
+        });
+    }
+
+    public void shutdown() {
+        worker.shutdown();
     }
 
     public byte[] handle(byte[] frame) {
@@ -99,6 +133,19 @@ public final class SyncRequestHandler {
                 storage.recordVoteHistory(SyncCodec.string(args, "username"), SyncCodec.string(args, "service"),
                         args.get("votedMs").getAsLong());
                 yield JsonNull.INSTANCE;
+            }
+
+            case SyncProtocol.OP_VOTE -> {
+                VoteProcessor processor = voteProcessor;
+
+                if (processor == null) {
+                    throw new IllegalStateException("the proxy is not ready to process votes");
+                }
+
+                Vote vote = new Vote(SyncCodec.string(args, "service"), SyncCodec.string(args, "username"),
+                        SyncCodec.string(args, "address"), System.currentTimeMillis());
+                boolean manual = args.has("manual") && args.get("manual").getAsBoolean();
+                yield SyncCodec.write(processor.process(vote, manual));
             }
 
             default -> throw new IllegalArgumentException("Unknown op " + op);

@@ -32,10 +32,6 @@ public final class BungeeSyncListener implements Listener {
             return;
         }
 
-        byte[] response = handler.handle(event.getData());
-
-        if (response != null) {
-            sender.sendData(SyncProtocol.CHANNEL, response);
-        }
+        handler.handleAsync(event.getData(), response -> sender.sendData(SyncProtocol.CHANNEL, response));
     }
 }
